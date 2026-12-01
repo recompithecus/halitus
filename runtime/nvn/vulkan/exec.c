@@ -744,6 +744,8 @@ static int gsnap_mode(void);
 // (SAVAGEWIND_VK_GMEM_BDA=0/1 turns it off or on). AMD's driver (26.10, RX 9070 XT) lost the device seconds into every
 // boot with one 3 GB binding and gsnap's shaders, a "read invalid" GPU page fault (#331): it ran with both bindings
 // under 2 GB, with gsnap off, or with gsnap copying in every pass, so the in-place read of GLD, not the copies.
+// Turnip reads by address whenever the heap is past its limit, not only past the split's halves: Adreno 840 (Mesa
+// 26.2.3) reports 2047 MB, over each half, and with the split off there it kept one 3 GB binding - blank text again.
 void vk_translator_setup(void) {
     VkPhysicalDeviceDriverProperties drv = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES};
     VkPhysicalDeviceProperties2 p2 = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &drv};
@@ -758,7 +760,8 @@ void vk_translator_setup(void) {
     // second binding would be past it (a 6 GB heap on NVIDIA's 4 GB limit)
     bool big = HEAP_MAX > HEAP_MAX_CONSOLE && HEAP_MAX > lim;
     bool past = lim < GMEM_SPLIT || HEAP_MAX - GMEM_SPLIT > lim;
-    maxwell_gmem_bda = can_bda && (bda ? atoi(bda) != 0 : (drv.driverID == VK_DRIVER_ID_MESA_TURNIP || big) && past);
+    bool turnip = drv.driverID == VK_DRIVER_ID_MESA_TURNIP;
+    maxwell_gmem_bda = can_bda && (bda ? atoi(bda) != 0 : turnip ? HEAP_MAX > lim : big && past);
     if (bda && atoi(bda) && !can_bda) LOG("[vk] SAVAGEWIND_VK_GMEM_BDA=1: the driver lacks bufferDeviceAddress or shaderInt64\n");
     if (big && past && !maxwell_gmem_bda) LOG("[vk] the game's memory (%llu MB) is past what the shaders can read here\n",
                                               (unsigned long long)(HEAP_MAX >> 20));

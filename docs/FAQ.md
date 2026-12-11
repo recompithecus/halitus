@@ -210,6 +210,10 @@ preset, Extreme shadows. Where the CPU is the limit (1080p on a fast card), they
 their anti-aliasing is the reason to use them there. DLSS and FSR 3 look best in Quality or Native mode; Ultra
 Performance is only offered on a 4K window.
 
+FSR 4 on an RX 6000 or RX 7000: when AMD's driver offers FSR 4 there, Savage Wind lists it, but it runs without the RX
+9000's AI hardware and costs a few milliseconds per frame. At 1440p and high frame rates that can be 30-40% of the fps,
+more than playing without an upscaler. On those cards, FSR 3 gives most of the image for a fraction of the cost.
+
 FSR 4 on Linux: AMD ships its FSR 4 libraries for Windows only, and Savage Wind doesn't ship or download one for
 Linux. On an AMD Radeon, if an `amd_fidelityfx_upscaler_vk.so` with the FSR API is already next to the executable or in
 the data folder (or `SAVAGEWIND_FSR4_LIB` points at it), Savage Wind loads it; otherwise FSR 4 is not offered there.

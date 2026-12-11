@@ -51,6 +51,7 @@ extern "C" bool vk_api12(void);  // (device.c: a Vulkan 1.2 driver, where the Fi
 extern "C" bool fsr3_available(void) { return !vk_api12(); }
 
 extern "C" void vk_wait_idle_for_contexts(void);  // (device.c)
+extern "C" bool vk_shader_fp16(void);  // (device.c)
 
 extern "C" void fsr3_destroy(void) {
     if (!have_ctx) return;
@@ -108,6 +109,7 @@ static bool make_context(const Fsr3Dispatch *d, uint32_t rw, uint32_t rh, uint32
     cd.maxRenderSize = {rw, rh};
     cd.maxUpscaleSize = {ow, oh};
     cd.fpMessage = message;
+    LOG("[fsr3] making the context %ux%u -> %ux%u (16-bit shaders %s)\n", rw, rh, ow, oh, vk_shader_fp16() ? "on" : "off");
     e = ffxFsr3UpscalerContextCreate(&ctx, &cd);
     if (e != FFX_OK) { LOG("[fsr3] context: error %d\n", (int)e); scratch_free(scratch); scratch = NULL; return false; }
     iface = cd.backendInterface;
